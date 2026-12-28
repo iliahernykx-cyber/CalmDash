@@ -1,0 +1,221 @@
+#pragma once
+#include <Geode/Geode.hpp>
+#include <algorithm>
+
+using namespace geode::prelude;
+
+namespace CalmMenuHelpers {
+    inline void applyMenuOpacity(CCNode* menuNode, GLubyte opacity) {
+        if (!menuNode) return;
+        for (auto* child : CCArrayExt<CCNode*>(menuNode->getChildren())) {
+            if (auto* rgba = typeinfo_cast<CCRGBAProtocol*>(child)) rgba->setOpacity(opacity);
+            for (auto* subChild : CCArrayExt<CCNode*>(child->getChildren())) {
+                if (auto* subRgba = typeinfo_cast<CCRGBAProtocol*>(subChild)) subRgba->setOpacity(opacity);
+            }
+        }
+    }
+
+    inline void applyAllOpacities(CCNode* layer, float opacityFactor) {
+        if (!layer || opacityFactor >= 0.99f) return;
+        auto alpha = static_cast<GLubyte>(std::clamp(opacityFactor, 0.2f, 1.0f) * 255.f);
+        applyMenuOpacity(layer->getChildByID("main-menu"), alpha);
+        applyMenuOpacity(layer->getChildByID("bottom-menu"), alpha);
+        applyMenuOpacity(layer->getChildByID("right-side-menu"), alpha);
+        applyMenuOpacity(layer->getChildByID("profile-menu"), alpha);
+        applyMenuOpacity(layer->getChildByID("top-right-menu"), alpha);
+        applyMenuOpacity(layer->getChildByID("social-media-menu"), alpha);
+    }
+
+    inline void applyLayoutPreset(CCNode* layer, std::string const& layout, CCSize winSize) {
+        if (!layer) return;
+        auto* titleNode = layer->getChildByID("main-title");
+        auto* mainMenu = layer->getChildByID("main-menu");
+        auto* bottomMenu = layer->getChildByID("bottom-menu");
+        auto* rightSideMenu = layer->getChildByID("right-side-menu");
+        auto* profileMenu = layer->getChildByID("profile-menu");
+        auto* usernameLabel = layer->getChildByID("player-username");
+
+        if (layout == "Side Bar") {
+            if (titleNode) {
+                titleNode->setPositionX(winSize.width * 0.58f);
+                if (auto* badge = layer->getChildByID("calmdash-theme-badge"_spr)) badge->setPositionX(winSize.width * 0.58f);
+            }
+            if (mainMenu) {
+                mainMenu->setPosition({55.f, winSize.height * 0.50f});
+                mainMenu->setContentSize({80.f, winSize.height * 0.65f});
+                mainMenu->setLayout(ColumnLayout::create()->setGap(12.f)->setAxisReverse(true)->setAutoScale(true));
+            }
+            if (profileMenu) { profileMenu->setPosition({55.f, 38.f}); profileMenu->setScale(0.75f); }
+            if (usernameLabel) { usernameLabel->setPosition({55.f, 65.f}); usernameLabel->setScale(0.45f); }
+        } else if (layout == "Thumb Comfort") {
+            if (mainMenu) { mainMenu->setPositionY(winSize.height * 0.36f); mainMenu->setScale(0.92f); }
+            if (bottomMenu) { bottomMenu->setPositionY(32.f); bottomMenu->setScale(0.85f); }
+            if (rightSideMenu) { rightSideMenu->setPosition({winSize.width - 32.f, winSize.height * 0.45f}); rightSideMenu->setScale(0.85f); }
+        } else if (layout == "Minimalist Grid") {
+            if (bottomMenu) {
+                bottomMenu->setPosition({34.f, winSize.height * 0.48f});
+                bottomMenu->setContentSize({50.f, winSize.height * 0.72f});
+                bottomMenu->setLayout(ColumnLayout::create()->setGap(6.f)->setAxisReverse(true)->setAutoScale(true));
+            }
+            if (rightSideMenu) { rightSideMenu->setPosition({winSize.width - 34.f, winSize.height * 0.48f}); rightSideMenu->setScale(0.85f); }
+        }
+    }
+}
+#include <Geode/Geode.hpp>
+#include <Geode/modify/MenuLayer.hpp>
+#include <Geode/modify/PauseLayer.hpp>
+#include <Geode/modify/CCLabelBMFont.hpp>
+#include "CalmAudio.hpp"
+#include "CalmGameplay.hpp"
+#include "CalmMenuPopup.hpp"
+#include "CalmMenuHelpers.hpp"
+
+using namespace geode::prelude;
+
+class $modify(CalmLabelBMFont, CCLabelBMFont) {
+    static CCLabelBMFont* create(const char* str, const char* fntFile) {
+        static thread_local bool isOverriding = false;
+        if (!isOverriding && fntFile != nullptr && Mod::get()->getSettingValue<bool>("custom-font-enable")) {
+            std::string originalFont(fntFile);
+            if (originalFont.find("geode.loader") == std::string::npos) {
+                std::string chosenFont = Mod::get()->getSettingValue<std::string>("custom-font-name");
+                if (!chosenFont.empty()) {
+                    isOverriding = true;
+                    auto* label = CCLabelBMFont::create(str, chosenFont.c_str());
+                    isOverriding = false;
+                    if (label) return label;
+                }
+            }
+        }
+        return CCLabelBMFont::create(str, fntFile);
+    }
+};
+
+$on_mod(Loaded) {
+    listenForSettingChanges<std::filesystem::path>("menu-music-file", [](std::filesystem::path) {
+        if (auto* scene = CCDirector::sharedDirector()->getRunningScene()) {
+            if (scene->getChildByID("MenuLayer")) GameManager::sharedState()->playMenuMusic();
+        }
+    });
+    listenForSettingChanges<std::string>("menu-music-preset", [](std::string) {
+        if (auto* scene = CCDirector::sharedDirector()->getRunningScene()) {
+            if (scene->getChildByID("MenuLayer")) GameManager::sharedState()->playMenuMusic();
+        }
+    });
+}
+
+class $modify(CalmPauseLayer, PauseLayer) {
+    void onOpenCalmMenu(CCObject*) {
+        if (auto* popup = CalmMenuPopup::create()) popup->show();
+    }
+    void customSetup() {
+        PauseLayer::customSetup();
+        auto winSize = CCDirector::sharedDirector()->getWinSize();
+        auto* spr = ButtonSprite::create("CalmDash", 80, true, "goldFont.fnt", "GJ_button_05.png", 24.f, 0.44f);
+        spr->setOpacity(210);
+        auto* btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(CalmPauseLayer::onOpenCalmMenu));
+        btn->setID("calmdash-pause-btn"_spr);
+        auto* menu = CCMenu::createWithItem(btn);
+        menu->setPosition({55.f, winSize.height - 24.f});
+        this->addChild(menu, 20);
+    }
+};
+
+class $modify(CalmMenuLayer, MenuLayer) {
+    void onOpenCalmMenu(CCObject*) {
+        if (auto* popup = CalmMenuPopup::create()) popup->show();
+    }
+
+    bool init() {
+        if (!MenuLayer::init()) return false;
+
+        auto* mod = Mod::get();
+        auto winSize = CCDirector::sharedDirector()->getWinSize();
+        CalmSession::applyNightTint(this);
+
+        auto* btnSpr = ButtonSprite::create("CalmDash", 80, true, "goldFont.fnt", "GJ_button_05.png", 24.f, 0.44f);
+        btnSpr->setOpacity(215);
+        auto* openBtn = CCMenuItemSpriteExtra::create(btnSpr, this, menu_selector(CalmMenuLayer::onOpenCalmMenu));
+        openBtn->setID("calmdash-open-btn"_spr);
+        auto* openMenu = CCMenu::createWithItem(openBtn);
+        openMenu->setPosition({55.f, winSize.height - 22.f});
+        this->addChild(openMenu, 25);
+
+        if (mod->getSettingValue<bool>("custom-bg-enable")) {
+            if (auto* mainMenuBg = this->getChildByID("main-menu-bg")) mainMenuBg->setVisible(false);
+            auto bgPath = mod->getSettingValue<std::filesystem::path>("custom-bg-image");
+            std::error_code ec;
+            bool imageLoaded = false;
+
+            if (!bgPath.empty() && std::filesystem::exists(bgPath, ec)) {
+                std::string pathStr = geode::utils::string::pathToString(bgPath);
+                if (auto* customSprite = CCSprite::create(pathStr.c_str())) {
+                    float scale = std::max(winSize.width / customSprite->getContentWidth(), winSize.height / customSprite->getContentHeight());
+                    customSprite->setScale(scale);
+                    customSprite->setPosition(winSize / 2.f);
+                    customSprite->setID("calmdash-custom-bg"_spr);
+                    this->addChild(customSprite, -10);
+                    imageLoaded = true;
+                }
+            }
+            if (!imageLoaded) {
+                auto color = mod->getSettingValue<ccColor3B>("custom-bg-color");
+                auto* colorLayer = CCLayerColor::create(ccc4(color.r, color.g, color.b, 255));
+                colorLayer->setID("calmdash-color-bg"_spr);
+                this->addChild(colorLayer, -10);
+            }
+        }
+
+        std::string theme = mod->getSettingValue<std::string>("menu-theme");
+        auto* titleNode = this->getChildByID("main-title");
+        if (titleNode && theme != "Default") {
+            std::string badgeText = (theme == "Peaceful Edition") ? "Peaceful Edition" : "New Year";
+            ccColor3B tintColor = (theme == "Peaceful Edition") ? ccColor3B{175, 245, 235} : ccColor3B{185, 225, 255};
+            ccColor3B labelColor = (theme == "Peaceful Edition") ? ccColor3B{160, 250, 230} : ccColor3B{200, 235, 255};
+
+            if (theme == "New Year") {
+                if (auto* snow = CCParticleSnow::create()) {
+                    snow->setPosition({winSize.width / 2.f, winSize.height + 10.f});
+                    snow->setPosVar({winSize.width / 2.f, 0.f});
+                    snow->setSpeed(45.f);
+                    snow->setSpeedVar(15.f);
+                    snow->setLife(8.f);
+                    snow->setStartSize(6.f);
+                    snow->setEndSize(3.f);
+                    snow->setEmissionRate(22.f);
+                    snow->setGravity({0.f, -15.f});
+                    snow->setID("calmdash-snow"_spr);
+                    this->addChild(snow, -5);
+                }
+            }
+            if (auto* rgbaTitle = typeinfo_cast<CCRGBAProtocol*>(titleNode)) rgbaTitle->setColor(tintColor);
+            for (auto* child : CCArrayExt<CCNode*>(titleNode->getChildren())) {
+                if (auto* rgbaChild = typeinfo_cast<CCRGBAProtocol*>(child)) rgbaChild->setColor(tintColor);
+            }
+            if (auto* badgeLabel = CCLabelBMFont::create(badgeText.c_str(), "goldFont.fnt")) {
+                badgeLabel->setScale(0.55f);
+                badgeLabel->setColor(labelColor);
+                badgeLabel->setPosition({titleNode->getPositionX(), titleNode->getPositionY() - (titleNode->getScaledContentHeight() * 0.5f) - 10.f});
+                badgeLabel->setID("calmdash-theme-badge"_spr);
+                this->addChild(badgeLabel, 5);
+            }
+        }
+
+        if (mod->getSettingValue<bool>("session-timer-enable")) {
+            int mins = CalmSession::getElapsedMinutes();
+            if (auto* sessionLabel = CCLabelBMFont::create(fmt::format("Session: {}m", mins).c_str(), "chatFont.fnt")) {
+                sessionLabel->setScale(0.6f);
+                sessionLabel->setOpacity(175);
+                sessionLabel->setAnchorPoint({1.f, 1.f});
+                sessionLabel->setPosition({winSize.width - 10.f, winSize.height - 6.f});
+                sessionLabel->setID("calmdash-session-timer"_spr);
+                this->addChild(sessionLabel, 10);
+            }
+        }
+
+        CalmMenuHelpers::applyLayoutPreset(this, mod->getSettingValue<std::string>("menu-layout"), winSize);
+        CalmMenuHelpers::applyAllOpacities(this, mod->getSettingValue<float>("menu-buttons-opacity"));
+
+        return true;
+    }
+};
