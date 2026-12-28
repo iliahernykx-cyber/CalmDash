@@ -1,0 +1,161 @@
+{
+	"geode": "5.11.2",
+	"gd": {
+		"android": "2.2081"
+	},
+	"id": "linain2.calmdash",
+	"name": "CalmDash",
+	"version": "v1.0.0",
+	"developer": "LinAin2",
+	"description": "Мобильный мод-комфорт для Geometry Dash на Android: темы, фоны, раскладки, шрифты, музыка и тактильные звуки.",
+	"dependencies": {
+		"geode.node-ids": ">=v1.20.0"
+	},
+	"settings": {
+		"menu-theme": {
+			"type": "string",
+			"name": "Тема оформления",
+			"default": "Default",
+			"one-of": ["Default", "Peaceful Edition", "New Year"]
+		},
+		"custom-bg-enable": {
+			"type": "bool",
+			"name": "Свой задний фон меню",
+			"default": false
+		},
+		"custom-bg-color": {
+			"type": "rgb",
+			"name": "Цвет фона (если нет фото)",
+			"default": [25, 35, 55]
+		},
+		"custom-bg-image": {
+			"type": "file",
+			"name": "Фотография на задний фон",
+			"default": "",
+			"control": {
+				"dialog": "open",
+				"filters": [{ "description": "Изображения (*.png, *.jpg, *.jpeg)", "files": ["*.png", "*.jpg", "*.jpeg"] }]
+			}
+		},
+		"menu-buttons-opacity": {
+			"type": "float",
+			"name": "Прозрачность кнопок меню",
+			"default": 1.0,
+			"min": 0.2,
+			"max": 1.0,
+			"control": { "slider": true, "slider-step": 0.05 }
+		},
+		"menu-layout": {
+			"type": "string",
+			"name": "Раскладка кнопок меню",
+			"default": "Classic",
+			"one-of": ["Classic", "Side Bar", "Thumb Comfort", "Minimalist Grid"]
+		},
+		"custom-font-enable": {
+			"type": "bool",
+			"name": "Глобальная смена шрифта",
+			"default": false
+		},
+		"custom-font-name": {
+			"type": "string",
+			"name": "Выбранный шрифт",
+			"default": "bigFont.fnt",
+			"one-of": [
+				"bigFont.fnt", "goldFont.fnt", "chatFont.fnt",
+				"gjFont01.fnt", "gjFont02.fnt", "gjFont05.fnt",
+				"gjFont10.fnt", "gjFont15.fnt", "gjFont20.fnt",
+				"gjFont25.fnt", "gjFont30.fnt", "gjFont35.fnt",
+				"gjFont40.fnt", "gjFont50.fnt", "gjFont59.fnt"
+			]
+		},
+		"menu-music-preset": {
+			"type": "string",
+			"name": "Музыка в главном меню",
+			"default": "Default (menuLoop)",
+			"one-of": [
+				"Default (menuLoop)", "Stereo Madness", "Back On Track",
+				"Polargeist", "Dry Out", "Base After Base", "Cant Let Go",
+				"Jumper", "Time Machine", "Cycles", "xStep", "Clutterfunk",
+				"Theory of Everything", "Electroman Adventures", "Clubstep",
+				"Electrodynamix", "Hexagon Force", "Blast Processing",
+				"Theory of Everything 2", "Geometrical Dominator",
+				"Deadlocked", "Fingerdash", "Dash"
+			]
+		},
+		"menu-music-file": {
+			"type": "file",
+			"name": "Свой аудиофайл для меню",
+			"default": "",
+			"control": {
+				"dialog": "open",
+				"filters": [{ "description": "Аудиофайлы (*.mp3, *.ogg)", "files": ["*.mp3", "*.ogg"] }]
+			}
+		},
+		"click-sound-enable": {
+			"type": "bool",
+			"name": "Звуки нажатий в уровне",
+			"default": false
+		},
+		"click-sound-volume": {
+			"type": "float",
+			"name": "Громкость звуков",
+			"default": 0.7,
+			"min": 0.0,
+			"max": 1.0,
+			"control": { "slider": true, "slider-step": 0.05 }
+		},
+		"click-sound-preset": {
+			"type": "string",
+			"name": "Встроенный звук клика",
+			"default": "Soft Tap (playSound_01)",
+			"one-of": [
+				"Soft Tap (playSound_01)",
+				"Crystal Click (crystal01)",
+				"Subtle Pop (chestClick)",
+				"Achievement Tick (achievement_01)"
+			]
+		},
+		"click-sound-file": {
+			"type": "file",
+			"name": "Свой звук клика (.mp3 / .wav / .ogg)",
+			"default": "",
+			"control": {
+				"dialog": "open",
+				"filters": [{ "description": "Звуки (*.mp3, *.wav, *.ogg)", "files": ["*.mp3", "*.wav", "*.ogg"] }]
+			}
+		},
+		"ui-sound-enable": {
+			"type": "bool",
+			"name": "Звуки нажатий на кнопки интерфейса",
+			"default": false
+		},
+		"editor-sound-enable": {
+			"type": "bool",
+			"name": "Звуки действий в редакторе",
+			"default": false
+		},
+		"show-best-percent": {
+			"type": "bool",
+			"name": "Показывать лучший рекорд в уровне",
+			"default": false
+		},
+		"calm-quotes-enable": {
+			"type": "bool",
+			"name": "Подбадривающие фразы при поражении",
+			"default": false
+		},
+		"session-timer-enable": {
+			"type": "bool",
+			"name": "Таймер игровой сессии",
+			"default": false
+		},
+		"night-tint-intensity": {
+			"type": "float",
+			"name": "Ночной тёплый фильтр",
+			"default": 0.0,
+			"min": 0.0,
+			"max": 0.4,
+			"control": { "slider": true, "slider-step": 0.05 }
+		}
+	}
+}
