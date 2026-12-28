@@ -1,0 +1,29 @@
+{
+  "geode": ">=v5.0.0",
+  "version": "v1.0.0",
+  "id": "linain2.calmdash",
+  "name": "CalmDash",
+  "developer": "LinAin2",
+  "description": "Peaceful visual and comfort mod for Geometry Dash.",
+  "dependencies": [
+    { "id": "geode.node-ids", "version": ">=v1.0.0", "importance": "required" }
+  ],
+  "settings": {
+    "theme": { "type": "string", "default": "Default", "one-of": ["Default", "Peaceful Edition", "New Year"], "name": "Theme" },
+    "custom-bg-enable": { "type": "bool", "default": false, "name": "Custom Background" },
+    "custom-bg-color": { "type": "color", "default": "#1a2a3a", "name": "Background Color" },
+    "custom-bg-image": { "type": "file", "default": "", "filters": ["*.png", "*.jpg", "*.jpeg"], "name": "Background Image" },
+    "button-opacity": { "type": "float", "default": 1.0, "min": 0.2, "max": 1.0, "name": "Button Opacity" },
+    "font-enable": { "type": "bool", "default": false, "name": "Override Fonts" },
+    "font-style": { "type": "string", "default": "bigFont.fnt", "one-of": ["bigFont.fnt","goldFont.fnt","chatFont.fnt","gjFont01.fnt","gjFont02.fnt","gjFont05.fnt","gjFont10.fnt","gjFont15.fnt","gjFont20.fnt","gjFont25.fnt","gjFont30.fnt","gjFont35.fnt","gjFont40.fnt","gjFont50.fnt","gjFont59.fnt"], "name": "Font Style" },
+    "menu-layout": { "type": "string", "default": "Classic", "one-of": ["Classic", "Side Bar", "Thumb Comfort", "Minimalist Grid"], "name": "Menu Layout" },
+    "custom-music-enable": { "type": "bool", "default": false, "name": "Custom Menu Music" },
+    "custom-music-file": { "type": "file", "default": "", "filters": ["*.mp3", "*.ogg"], "name": "Music File" },
+    "official-music": { "type": "string", "default": "menuLoop.mp3", "one-of": ["menuLoop.mp3","StereoMadness.mp3","BackOnTrack.mp3","Polargeist.mp3","DryOut.mp3","BaseAfterBase.mp3","CantLetGo.mp3","Jumper.mp3","TimeMachine.mp3"], "name": "Official Music" },
+    "click-sounds-enable": { "type": "bool", "default": false, "name": "Click Sounds" },
+    "click-sound-volume": { "type": "float", "default": 0.5, "min": 0.0, "max": 1.0, "name": "Click Volume" },
+    "builtin-click-sound": { "type": "string", "default": "button01.ogg", "one-of": ["button01.ogg", "button02.ogg"], "name": "Built-in Click Sound" },
+    "custom-click-file": { "type": "file", "default": "", "filters": ["*.mp3", "*.wav", "*.ogg"], "name": "Custom Click Sound" },
+    "best-percent-enable": { "type": "bool", "default": false, "name": "Show Best Percent" }
+  }
+}
